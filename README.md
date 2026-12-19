@@ -1,2 +1,2 @@
 # Math-grade2
-تطبيق تعليمي للرياضيات
+Math-grade2
