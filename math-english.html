@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src * data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src * data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>عالم الرياضيات – Math Grade 2 – Term 1 (Languages) 2026/2027</title>
 <meta name="description" content="عالم الرياضيات: برنامج تعليمي تفاعلي لتلاميذ الصف الثاني الابتدائي، ٢٠ سؤالًا لكل فصل، اختبار أسبوعي شامل، ألعاب تحدي، مكافآت، ومتابعة لولي الأمر.">
@@ -623,10 +623,15 @@ function openPay(w){const t=PWT[w]||PWT.def;$('pwT').textContent=t[0];$('pwS').t
 function closePay(){$('pw').classList.remove('show')}
 function pwMsg(t,c){$('pwFb').innerHTML='<span style="color:'+c+'">'+t+'</span>'}
 function okAct(d){sound(1);confetti();closePay();toast('🎉 تم تفعيل النسخة الكاملة! ');renderHome();if(!$('v-games').classList.contains('hide'))go('games');if(!$('v-parent').classList.contains('hide')&&!$('pDash').classList.contains('hide'))renderParent()}
+function api(q){return new Promise((res,rej)=>{const cb='__cb'+Math.random().toString(36).slice(2,10);const s=document.createElement('script');
+ function cl(){clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()}
+ const to=setTimeout(()=>{cl();rej(new Error('timeout'))},25000);
+ window[cb]=j=>{cl();res(j)};s.onerror=()=>{cl();rej(new Error('net'))};
+ s.src=CFG.api+'?'+q+'&cb='+cb;document.head.appendChild(s)})}
 let pwBusy=false;
 async function tryCode(){if(pwBusy)return;const d=normCode($('pwIn').value);if(d.length<8){pwMsg('اكتب الكود كاملًا (8 أرقام)','#ff9f1c');return}
  pwBusy=true;pwMsg('⏳ جارٍ التحقق من الكود...','#6b6890');
- try{const r=await fetch(CFG.api+'?c='+d+'&d='+encodeURIComponent(devId())+'&app='+CFG.id);const j=await r.json();
+ try{const j=await api('c='+d+'&d='+encodeURIComponent(devId())+'&app='+CFG.id);
   if(j.ok&&j.t&&await ACT.set(d,j.t))okAct(d);
   else if(j.r=='used'){sound(0);pwMsg('هذا الكود مستخدم بالفعل على جهاز آخر. إن كنت غيّرت جهازك تواصل مع المعلمة.','#e5383b')}
   else if(j.r=='busy'){sound(0);pwMsg('محاولات كثيرة. انتظر ساعة ثم حاول مرة أخرى.','#e5383b')}
