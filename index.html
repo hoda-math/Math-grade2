@@ -613,9 +613,23 @@ const PWT={game:['هذه اللعبة ضمن النسخة الكاملة','ال�
 function openPay(w){const t=PWT[w]||PWT.def;$('pwT').textContent=t[0];$('pwS').textContent=t[1];$('pwFb').textContent='';$('pwIn').value='';
  $('pwWa').href='https://wa.me/'+CFG.wa+'?text='+encodeURIComponent('السلام عليكم أ/ هدى، أريد كود تفعيل برنامج «'+CFG.app+'»');$('pw').classList.add('show')}
 function closePay(){$('pw').classList.remove('show')}
-function tryCode(){const v=$('pwIn').value,d=normCode(v);if(d.length<8){$('pwFb').innerHTML='<span style="color:#ff9f1c">اكتب الكود كاملًا (8 أرقام)</span>';return}
- if(codeOk(d)){actSave(d);sound(1);confetti();closePay();toast('🎉 تم تفعيل النسخة الكاملة! ');renderHome();if(!$('v-games').classList.contains('hide'))go('games');if(!$('v-parent').classList.contains('hide')&&!$('pDash').classList.contains('hide'))renderParent()}
- else{sound(0);$('pwFb').innerHTML='<span style="color:#e5383b">الكود غير صحيح، تأكد من كتابته أو اطلب كودًا من المعلمة</span>';$('pwIn').style.animation='none';$('pwIn').offsetWidth;$('pwIn').style.animation='shake .4s'}}
+/* —— التحقق من الشيت: كل كود يعمل على جهاز واحد فقط —— */
+const API_URL=''https://script.google.com/macros/s/AKfycbxQIrSSjTMrJ9NERx35o5QX3dSkORsdCFN7ymYgptS7i-p-cofktWYbw5XrW5QFXAWG/exec';';
+function devId(){let id=null;try{id=localStorage.getItem('math2_did')}catch(e){}
+ if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);try{localStorage.setItem('math2_did',id)}catch(e){window.__did=id}}
+ return id||window.__did}
+async function srvCheck(d){const r=await fetch(API_URL+'?code='+encodeURIComponent(d)+'&device='+encodeURIComponent(devId()));return(await r.text()).trim()}
+function payFail(msg,col){sound(0);$('pwFb').innerHTML='<span style="color:'+(col||'#e5383b')+'">'+msg+'</span>';$('pwIn').style.animation='none';$('pwIn').offsetWidth;$('pwIn').style.animation='shake .4s'}
+let _chk=false;
+async function tryCode(){if(_chk)return;const d=normCode($('pwIn').value);
+ if(d.length<8){$('pwFb').innerHTML='<span style="color:#ff9f1c">اكتب الكود كاملًا (8 أرقام)</span>';return}
+ if(!codeOk(d))return payFail('الكود غير صحيح، تأكد من كتابته أو اطلب كودًا من المعلمة');
+ _chk=true;$('pwFb').innerHTML='<span style="color:#6b6890">جاري التحقق من الكود... ⏳</span>';
+ let res;try{res=await srvCheck(d)}catch(e){res='net'}_chk=false;
+ if(res==='ok'){actSave(d);sound(1);confetti();closePay();toast('🎉 تم تفعيل النسخة الكاملة! ');renderHome();if(!$('v-games').classList.contains('hide'))go('games');if(!$('v-parent').classList.contains('hide')&&!$('pDash').classList.contains('hide'))renderParent()}
+ else if(res==='used')payFail('هذا الكود مستخدم بالفعل على جهاز آخر. اطلب كودًا جديدًا من المعلمة');
+ else if(res==='invalid')payFail('الكود غير صحيح، تأكد من كتابته أو اطلب كودًا من المعلمة');
+ else payFail('تعذّر الاتصال بالإنترنت، تأكد من الاتصال وحاول مرة أخرى','#ff9f1c')}
 /* —— تقييد المحتوى —— */
 (function(){
  const sq=startQuiz;startQuiz=function(ci,sk,mix){if(LOCKED()){if(mix=='weekly')return openPay('weekly');if(!mix&&ci>0)return openPay('ch')}return sq(ci,sk,mix)};
@@ -632,6 +646,9 @@ function tryCode(){const v=$('pwIn').value,d=normCode(v);if(d.length<8){$('pwFb'
  const fq=finishQuiz;finishQuiz=function(){fq();if(LOCKED()){const r=$('v-result');if(r)r.insertAdjacentHTML('beforeend','<div class="nudge"><b>🌟 أعجبك البرنامج؟</b><br>افتح بقية الفصول والألعاب والاختبار الأسبوعي<br><button class="btn" style="background:#ffd23f;color:#2b2350" onclick="openPay()">🔓 اعرف كيف تفتحها</button></div>')}};
 })();
 renderHome();
+/* إعادة تحقق صامتة عند فتح البرنامج: لو الكود اتفعّل على جهاز آخر يرجع للنسخة التجريبية */
+(async function(){const d=savedCode();if(!d||!codeOk(d)||!/^https?:/.test(API_URL))return;
+ try{const r=await srvCheck(d);if(r==='used'||r==='invalid'){try{localStorage.removeItem(CFG.key)}catch(e){}window.__act='';renderHome();toast('كود التفعيل غير صالح على هذا الجهاز')}}catch(e){}})();
 </script>
 
 </body>
