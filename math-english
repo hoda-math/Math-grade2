@@ -581,7 +581,7 @@ renderHome();if(!S.welcomed){wAv=S.ava;showWelcome()}
 </script>
 <!-- ===== رابط التحقق من الشيت: غيّر النص بين علامتي التنصيص فقط ===== -->
 <script>
-var ACT_API = 'https://script.google.com/macros/s/AKfycbynMHYzFnUAu0IZtPiQEr4xcR_oc6BjbG5Yb4WB7h8XrDu7MlgVP0xOoWR5F11WEw40/exec';
+var ACT_API = 'https://script.google.com/macros/s/AKfycbxLhPpX48YiTBdSldyNAFvXhyDTSK7QXhRQiRckiOM_TZkIS8aviibMuhtYSutdxjvd/exec';
 </script>
 <script>
 /* ========== التفعيل والنسخة التجريبية ========== */
