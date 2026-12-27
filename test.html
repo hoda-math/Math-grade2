@@ -32,6 +32,8 @@ async function run(){out.innerHTML='';
  add('⏳ أختبر الاتصال بالرابط الجديد...');
  const r1=await jsonp(NEW);
  if(r1.j)add('✅ الاتصال نجح ('+r1.ms+' ms): '+JSON.stringify(r1.j),'ok');else add('❌ فشل الاتصال: '+r1.err,'no');
+ add('⏳ أختبر طريقة fetch (الطريقة الجديدة) على الرابط الجديد...');
+ try{const r=await fetch(NEW+'?c=00000000&d=diagtest-device-1234&app=ar',{credentials:'omit',redirect:'follow'});const t=await r.text();add('✅ fetch نجح: '+t,'ok')}catch(e){add('❌ fetch فشل: '+e,'no')}
  if(live&&live!==NEW){add('⏳ أختبر الرابط اللي في الملف المنشور...');const r2=await jsonp(live);if(r2.j)add('✅ نجح: '+JSON.stringify(r2.j),'ok');else add('❌ فشل: '+r2.err,'no')}
  add('انتهى الفحص. صوّري الشاشة كلها وابعتيها.');
 }

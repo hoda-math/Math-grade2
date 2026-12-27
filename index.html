@@ -1099,7 +1099,7 @@ arNode(document.body);renderHome();if(!S.welcomed){wAv=S.ava;showWelcome()}
 </script>
 <script>
 /* ========== التفعيل والنسخة التجريبية ========== */
-const CFG={wa:'201092401927',phone:'01092401927',price:70,teacher:'هدى فرحات',app:'عالم الرياضيات – الصف الثاني الابتدائي',key:'math2_act_ar',id:'ar',api:'https://script.google.com/macros/s/AKfycbwqXvDSk935wLnq5mGQR1xMI6D0Ti38YMu55BnvG_aUs02pbJ-MZbh9MwV4mjoIFJlH/exec',pk:'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAto79yyv2bImrvZ4N91HBtLY631MqYcx3qSzb0QVqWG3Prr9GnkGVfTNgvdpT2stLUp4qsIDyTZW3GRgnIvubzFfBGl0vwj0J6WxQwGVPklJPylpi5BUoR10SAj+7trncdgJGR5lTtCve7sNinwWU5MhVVnognsycOGqaDt0lo+4sjBh1JwTh4gdvGCEzmkVFu8RH9sOTyxbTcLekh9gOwwPLutSDCEHzDChUYVTV+eTaBFkW/mSu3zCxyhAMIR7gZ1Ssp81HjfFxLrlpCdF4xfSLXts2KL8tKWS1VHwNv/JYHMqa+sgPz9oysr+FyW3vGZ9wO1dQQbBOTxsfqBMuaQIDAQAB'};
+const CFG={wa:'201092401927',phone:'01092401927',price:70,teacher:'هدى فرحات',app:'عالم الرياضيات – الصف الثاني الابتدائي',key:'math2_act_ar',id:'ar',api:'https://script.google.com/macros/s/AKfycbzppjhu3mb2RvU125IBdR2k_J8krcpJ_gcQWPfOTIz1Je_C4ACk6nLrpXUjSuYksFY/exec',pk:'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAto79yyv2bImrvZ4N91HBtLY631MqYcx3qSzb0QVqWG3Prr9GnkGVfTNgvdpT2stLUp4qsIDyTZW3GRgnIvubzFfBGl0vwj0J6WxQwGVPklJPylpi5BUoR10SAj+7trncdgJGR5lTtCve7sNinwWU5MhVVnognsycOGqaDt0lo+4sjBh1JwTh4gdvGCEzmkVFu8RH9sOTyxbTcLekh9gOwwPLutSDCEHzDChUYVTV+eTaBFkW/mSu3zCxyhAMIR7gZ1Ssp81HjfFxLrlpCdF4xfSLXts2KL8tKWS1VHwNv/JYHMqa+sgPz9oysr+FyW3vGZ9wO1dQQbBOTxsfqBMuaQIDAQAB'};
 const normCode=t=>String(t).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9]/g,'');
 function devId(){try{let d=localStorage.getItem('math2_dev');if(!d){d=(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));localStorage.setItem('math2_dev',d)}return d}catch(e){return window.__dev||(window.__dev=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12))}}
 const b64b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -1141,11 +1141,16 @@ function openPay(w){const t=PWT[w]||PWT.def;$('pwT').textContent=t[0];$('pwS').t
 function closePay(){$('pw').classList.remove('show')}
 function pwMsg(t,c){$('pwFb').innerHTML='<span style="color:'+c+'">'+t+'</span>'}
 function okAct(d){sound(1);confetti();closePay();toast('🎉 تم تفعيل النسخة الكاملة! ');renderHome();if(!$('v-games').classList.contains('hide'))go('games');if(!$('v-parent').classList.contains('hide')&&!$('pDash').classList.contains('hide'))renderParent()}
-function api(q){return new Promise((res,rej)=>{const cb='__cb'+Math.random().toString(36).slice(2,10);const s=document.createElement('script');
+function apiJ(q){return new Promise((res,rej)=>{const cb='__cb'+Math.random().toString(36).slice(2,10);const s=document.createElement('script');
  function cl(){clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()}
  const to=setTimeout(()=>{cl();rej(new Error('timeout'))},25000);
  window[cb]=j=>{cl();res(j)};s.onerror=()=>{cl();rej(new Error('net'))};
  s.src=CFG.api+'?'+q+'&cb='+cb;document.head.appendChild(s)})}
+async function api(q){
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  const r=await fetch(CFG.api+'?'+q,{credentials:'omit',redirect:'follow',signal:c.signal});clearTimeout(t);
+  const j=await r.json();if(j&&typeof j==='object'&&('ok' in j))return j}catch(e){}
+ return apiJ(q)}
 let pwBusy=false;
 async function tryCode(){if(pwBusy)return;const d=normCode($('pwIn').value);if(d.length<8){pwMsg('اكتب الكود كاملًا (8 أرقام)','#ff9f1c');return}
  pwBusy=true;pwMsg('⏳ جارٍ التحقق من الكود...','#6b6890');
