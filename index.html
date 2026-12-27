@@ -1141,21 +1141,29 @@ function openPay(w){const t=PWT[w]||PWT.def;$('pwT').textContent=t[0];$('pwS').t
 function closePay(){$('pw').classList.remove('show')}
 function pwMsg(t,c){$('pwFb').innerHTML='<span style="color:'+c+'">'+t+'</span>'}
 function okAct(d){sound(1);confetti();closePay();toast('🎉 تم تفعيل النسخة الكاملة! ');renderHome();if(!$('v-games').classList.contains('hide'))go('games');if(!$('v-parent').classList.contains('hide')&&!$('pDash').classList.contains('hide'))renderParent()}
-function apiJ(q){return new Promise((res,rej)=>{const cb='__cb'+Math.random().toString(36).slice(2,10);const s=document.createElement('script');
- function cl(){clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()}
- const to=setTimeout(()=>{cl();rej(new Error('timeout'))},25000);
- window[cb]=j=>{cl();res(j)};s.onerror=()=>{cl();rej(new Error('net'))};
- s.src=CFG.api+'?'+q+'&cb='+cb;document.head.appendChild(s)})}
-async function api(q){
- try{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
-  const r=await fetch(CFG.api+'?'+q,{credentials:'omit',redirect:'follow',signal:c.signal});clearTimeout(t);
-  const j=await r.json();if(j&&typeof j==='object'&&('ok' in j))return j}catch(e){}
- return apiJ(q)}
+function api(q){
+  return new Promise((res)=>{
+    const cb='cb_'+Math.random().toString(36).slice(2,10);
+    const s=document.createElement('script');
+    function cl(){clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()}
+    const to=setTimeout(()=>{cl();res(null)},25000);
+    window[cb]=j=>{cl();res(j)};
+    s.onerror=()=>{cl();res(null)};
+    s.src=CFG.api+'?'+q+'&cb='+cb;
+    document.head.appendChild(s);
+  });
+}
 let pwBusy=false;
-async function tryCode(){if(pwBusy)return;const d=normCode($('pwIn').value);if(d.length<8){pwMsg('اكتب الكود كاملًا (8 أرقام)','#ff9f1c');return}
- pwBusy=true;pwMsg('⏳ جارٍ التحقق من الكود...','#6b6890');
- try{const j=await api('c='+d+'&d='+encodeURIComponent(devId())+'&app='+CFG.id);
-  if(j.ok&&j.t&&await ACT.set(d,j.t))okAct(d);
+async function tryCode(){
+  if(pwBusy)return;
+  const raw=$('pwIn').value||'';
+  const c=raw.replace(/\D/g,'');
+  const d=(typeof devId==='function'?devId():(window.DEV_ID||'')).replace(/[^A-Za-z0-9\-_.]/g,'');
+  if(c.length!==8){pwMsg('اكتب كود من 8 أرقام','#e5383b');return;}
+  if(d.length<8){pwMsg('تعذّر تحديد الجهاز','#e5383b');return;}
+  pwBusy=true;pwMsg('جاري التحقق...','#555');
+  const j=await api('code='+encodeURIComponent(c)+'&d='+encodeURIComponent(d)+'&app='+encodeURIComponent(CFG.app||'ar'));
+  pwBusy=false;
   else if(j.r=='used'){sound(0);pwMsg('هذا الكود مستخدم بالفعل على جهاز آخر. إن كنت غيّرت جهازك تواصل مع المعلمة.','#e5383b')}
   else if(j.r=='busy'){sound(0);pwMsg('محاولات كثيرة. انتظر ساعة ثم حاول مرة أخرى.','#e5383b')}
   else{sound(0);pwMsg('الكود غير صحيح، تأكد من كتابته أو اطلب كودًا من المعلمة','#e5383b');$('pwIn').style.animation='none';$('pwIn').offsetWidth;$('pwIn').style.animation='shake .4s'}
