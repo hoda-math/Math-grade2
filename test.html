@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فحص التفعيل</title>
+<style>body{font-family:system-ui,Arial;margin:0;padding:16px;background:#f4f2ff;color:#2b2350;font-size:18px;line-height:1.7}
+h1{font-size:24px;margin:0 0 10px}.b{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 0 #0002}
+.ok{color:#0a8f4e;font-weight:800}.no{color:#d12;font-weight:800}code{direction:ltr;unicode-bidi:embed;display:block;word-break:break-all;font-size:13px;background:#eee;padding:6px;border-radius:8px;margin-top:4px}
+button{font:inherit;font-weight:800;background:#5b2dff;color:#fff;border:0;border-radius:12px;padding:10px 18px}</style></head><body>
+<h1>🔍 فحص التفعيل</h1>
+<button onclick="run()">ابدأ الفحص</button>
+<div id="out"></div>
+<script>
+const NEW='https://script.google.com/macros/s/AKfycbzppjhu3mb2RvU125IBdR2k_J8krcpJ_gcQWPfOTIz1Je_C4ACk6nLrpXUjSuYksFY/exec';
+const out=document.getElementById('out');
+function add(t,cls,code){const d=document.createElement('div');d.className='b';d.innerHTML='<span class="'+(cls||'')+'">'+t+'</span>'+(code?'<code></code>':'');if(code)d.querySelector('code').textContent=code;out.appendChild(d)}
+function jsonp(url,tag){return new Promise(res=>{const cb='__t'+Math.random().toString(36).slice(2,9);const s=document.createElement('script');const t0=Date.now();
+ const to=setTimeout(()=>{res({err:'timeout'});s.remove()},20000);
+ window[cb]=j=>{clearTimeout(to);res({j,ms:Date.now()-t0});s.remove()};
+ s.onerror=()=>{clearTimeout(to);res({err:'script error (net/blocked)',ms:Date.now()-t0});s.remove()};
+ s.src=url+'?c=00000000&d=diagtest-device-1234&app=ar&cb='+cb;document.head.appendChild(s)})}
+async function run(){out.innerHTML='';
+ add('الصفحة: '+location.href);
+ // 1) what URL is inside the live index.html
+ let live=null;
+ try{const r=await fetch('index.html?'+Date.now(),{cache:'no-store'});const t=await r.text();
+  add('حجم index.html المنشور: '+Math.round(t.length/1024)+' كيلوبايت');
+  const m=t.match(/api:'([^']+)'/);live=m&&m[1];
+  if(live){add('الرابط داخل index.html المنشور:',live===NEW?'ok':'no',live);add(live===NEW?'✅ هو الرابط الجديد الصح':'❌ مختلف عن الرابط الجديد (الملف القديم لسه منشور)',live===NEW?'ok':'no')}
+  else add('❌ مش لاقي رابط التفعيل في index.html','no');
+  const c=t.match(/Content-Security-Policy[^>]*content="([^"]+)"/);add(c?'توجد سياسة حماية (CSP) في الصفحة':'لا توجد CSP');
+ }catch(e){add('❌ تعذّر قراءة index.html: '+e,'no')}
+ // 2) JSONP to NEW url
+ add('⏳ أختبر الاتصال بالرابط الجديد...');
+ const r1=await jsonp(NEW);
+ if(r1.j)add('✅ الاتصال نجح ('+r1.ms+' ms): '+JSON.stringify(r1.j),'ok');else add('❌ فشل الاتصال: '+r1.err,'no');
+ if(live&&live!==NEW){add('⏳ أختبر الرابط اللي في الملف المنشور...');const r2=await jsonp(live);if(r2.j)add('✅ نجح: '+JSON.stringify(r2.j),'ok');else add('❌ فشل: '+r2.err,'no')}
+ add('انتهى الفحص. صوّري الشاشة كلها وابعتيها.');
+}
+</script></body></html>
